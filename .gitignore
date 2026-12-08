@@ -18,3 +18,5 @@ mlruns/
 *.gguf
 *.bin
 .DS_Store
+
+configs/users.yaml

@@ -17,6 +17,7 @@ from maintidoc.retrieval.fusion import rrf
 load_dotenv()
 TEXT_COL, VISUAL_COL = "maintidoc_text", "maintidoc_visual"
 TEXT_MODEL = "BAAI/bge-m3"
+DEVICE = os.environ.get("RETRIEVAL_DEVICE") or None  # "cpu" : la VRAM reste au VLM
 CLIP_TXT_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"
 
 
@@ -24,15 +25,15 @@ CLIP_TXT_MODEL = "sentence-transformers/clip-ViT-B-32-multilingual-v1"
 def client() -> QdrantClient:
     return QdrantClient(url=os.environ["QDRANT_URL"], check_compatibility=False)
 
-
+#fct de 
 @lru_cache(maxsize=1)
 def text_model() -> SentenceTransformer:
-    return SentenceTransformer(TEXT_MODEL)
+    return SentenceTransformer(TEXT_MODEL, device=DEVICE) 
 
 
 @lru_cache(maxsize=1)
 def clip_text_model() -> SentenceTransformer:
-    return SentenceTransformer(CLIP_TXT_MODEL)
+    return SentenceTransformer(CLIP_TXT_MODEL, device=DEVICE)
 
 
 def access_filter(user_groups: list[str]) -> Filter:
@@ -46,6 +47,7 @@ def _to_hit(p) -> dict:
             "document_id": pl["document_id"], "revision": pl["revision"], "page": pl["page"],
             "element_id": pl.get("element_id"), "chunk_index": pl.get("chunk_index"),
             "table_id": pl.get("table_id"), "row_key": pl.get("row_key"),
+            "equipment_id": pl.get("equipment_id"),
             "text": pl.get("text") or pl.get("description"), "image_path": pl.get("image_path")}
 
 

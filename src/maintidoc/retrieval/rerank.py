@@ -11,7 +11,8 @@ RERANK_MODEL = os.environ.get("RERANK_MODEL", "cross-encoder/mmarco-mMiniLMv2-L1
 
 @lru_cache(maxsize=1)
 def reranker() -> CrossEncoder:
-    return CrossEncoder(RERANK_MODEL, max_length=512)
+    return CrossEncoder(RERANK_MODEL, max_length=512,
+                        device=os.environ.get("RETRIEVAL_DEVICE") or None)
 
 
 def rerank(query: str, hits: list[dict], top_n: int = 5) -> list[dict]:
